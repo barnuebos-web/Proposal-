@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Gift</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI', sans-serif; }
+body { overflow:hidden; background:#fff0f5; position:relative; }
+
+/* Floating emojis */
+.floating { position:absolute; font-size:24px; opacity:0.8; animation: float 8s linear infinite; }
+@keyframes float { 0% { transform: translateY(100vh); } 100% { transform: translateY(-100px); } }
+
+/* Envelope */
+.envelope { position:fixed; inset:0; background: linear-gradient(135deg,#ffe4e1,#ffb7b2); display:flex; justify-content:center; align-items:center; z-index:5; }
+.envelope-body { width:90%; max-width:380px; height:260px; background:#fff; border-radius:12px; position:relative; box-shadow:0 15px 40px rgba(0,0,0,0.2); cursor:pointer; display:flex; justify-content:center; align-items:center; }
+.flap { position:absolute; top:0; left:0; width:0; height:0; border-left:190px solid transparent; border-right:190px solid transparent; border-top:130px solid #f4c2c2; transform-origin:top; transition: transform 1s ease; z-index:2; }
+.envelope.open .flap { transform: rotateX(180deg); }
+.tap-text { position:absolute; bottom:20px; width:100%; text-align:center; font-size:18px; color:#ff6b81; z-index:3; }
+
+/* Papers grid (panel buttons) */
+.papers { position:fixed; inset:0; display:grid; grid-template-columns:repeat(2,1fr); gap:16px; padding:20px; opacity:0; transform:scale(0.8); transition: all 0.8s ease; z-index:4; }
+.papers.show { opacity:1; transform:scale(1); }
+.paper { background: #87CEEB; border-radius:18px; box-shadow:0 10px 25px rgba(0,0,0,0.15); display:flex; justify-content:center; align-items:center; font-size:22px; cursor:pointer; transition: transform 0.3s ease; text-align:center; }
+.paper:hover { transform: scale(1.05); }
+
+/* Panels */
+.panel { position:fixed; inset:0; display:none; flex-direction:column; justify-content:center; align-items:center; padding:20px; text-align:center; overflow-y:auto; z-index:10; }
+.panel img { width:90%; max-width:300px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.2); margin-bottom:20px; }
+.panel button { margin-top:20px; padding:10px 18px; border:none; border-radius:10px; background:#ff6b81; color:#fff; cursor:pointer; font-weight:bold; }
+
+/* Panel themes */
+#panel1 { background: linear-gradient(to bottom,#ffb6c1,#ff69b4); }
+#panel2 { background: linear-gradient(to bottom,#d8bfd8,#dda0dd); }
+#panel3 { background: linear-gradient(to bottom,#fffacd,#ffe4b5); }
+#panel4 { background: linear-gradient(to bottom,#ffb6c1,#ff7f7f,#ffa07a); }
+
+/* Panel 3 — letter styles */
+#letterContent { display:none; width:80%; max-width:400px; background:#fff; padding:20px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); background-image: repeating-linear-gradient(white, white 20px, #eee 21px, #eee 22px); line-height:1.6; text-align:left; }
+
+/* Music albums */
+.album { width:140px; height:140px; border-radius:12px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,0.2); margin:10px; transition: transform 0.3s ease; }
+.album img { width:100px; height:100px; border-radius:12px; object-fit:cover; }
+.album p { margin-top:5px; font-weight:bold; text-align:center; }
+.album:hover { transform:scale(1.05); }
+
+/* YouTube player */
+#ytPlayer { width:90%; max-width:560px; height:315px; border:none; margin-top:20px; }
+
+/* Proposal buttons */
+#proposalButtons { display:flex; gap:40px; justify-content:center; margin-top:30px; }
+#proposalButtons button { width:120px; height:50px; font-size:20px; }
+
+/* Images in proposal */
+#proposalImages { display:flex; gap:20px; margin-top:20px; justify-content:center; }
+#proposalImages img { width:140px; height:140px; border-radius:12px; object-fit:cover; box-shadow:0 6px 14px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+
+<!-- Floating emojis -->
+<div class="floating" style="left:5%;">🦕</div>
+<div class="floating" style="left:15%;">💖</div>
+<div class="floating" style="left:25%;">🦖</div>
+<div class="floating" style="left:35%;">💕</div>
+<div class="floating" style="left:45%;">🦕</div>
+<div class="floating" style="left:55%;">💗</div>
+<div class="floating" style="left:65%;">🦖</div>
+<div class="floating" style="left:75%;">❤️</div>
+<div class="floating" style="left:85%;">🦕</div>
+<div class="floating" style="left:95%;">💖</div>
+
+<!-- Envelope -->
+<div class="envelope" id="envelope">
+  <div class="envelope-body" id="envelopeBody">
+    <div class="flap"></div>
+    <div class="tap-text">Tap to open 💌</div>
+  </div>
+</div>
+
+<!-- Papers -->
+<div class="papers" id="papers">
+  <div class="paper" onclick="openPanel(1)">🌸 Flower</div>
+  <div class="paper" onclick="openPanel(2)">🎵 Music</div>
+  <div class="paper" onclick="openPanel(3)">📄 Letter</div>
+  <div class="paper" onclick="openPanel(4)">💛 Proposal</div>
+</div>
+
+<!-- Panel 1 — Flowers -->
+<div class="panel" id="panel1">
+  <h2>🌹 Your Favorite Flower is Roses, Hanna! 💖</h2>
+  <img src="https://i.ibb.co/20kcDB4J/20kcDB4J.jpg" alt="Bouquet of Roses">
+  <p>Here's a bouquet of roses for you, baby Hanna! 🌸🌹💗</p>
+  <button onclick="closePanel(1)">Back</button>
+</div>
+
+<!-- Panel 2 — Music -->
+<div class="panel" id="panel2">
+  <h2>🎶 Favorite Songs</h2>
+  <p style="margin-bottom:15px;">🎵 Tap an album to play below 🎵</p>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <div class="album" onclick="loadYouTube('lSD_L-xic9o')">
+      <img src="https://img.youtube.com/vi/lSD_L-xic9o/0.jpg" alt="From The Start">
+      <p>From The Start</p>
+    </div>
+    <div class="album" onclick="loadYouTube('oVZg-WwgivI')">
+      <img src="https://img.youtube.com/vi/oVZg-WwgivI/0.jpg" alt="Song 2">
+      <p>Song 2</p>
+    </div>
+    <div class="album" onclick="loadYouTube('qwSrih8vpD0')">
+      <img src="https://img.youtube.com/vi/qwSrih8vpD0/0.jpg" alt="Song 3">
+      <p>Song 3</p>
+    </div>
+    <div class="album" onclick="loadYouTube('cieVCl6rfEY')">
+      <img src="https://img.youtube.com/vi/cieVCl6rfEY/0.jpg" alt="Song 4">
+      <p>Song 4</p>
+    </div>
+    <div class="album" onclick="loadYouTube('mTkK5PXz_hY')">
+      <img src="https://img.youtube.com/vi/mTkK5PXz_hY/0.jpg" alt="Song 5">
+      <p>Song 5</p>
+    </div>
+  </div>
+  <iframe id="ytPlayer" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+  <button onclick="closePanel(2)">Back</button>
+</div>
+
+<!-- Panel 3 — Letter -->
+<div class="panel" id="panel3">
+  <div id="letterEmojiContainer" style="text-align:center; cursor:pointer;">
+    <div id="letterEmoji" style="font-size:60px; transition: all 0.8s;">📄</div>
+    <p style="margin-top:10px; font-weight:bold; color:#ff6b81;">Press me</p>
+  </div>
+  <div id="letterContent" style="display:none;">
+    <p>Hi Johanna, I hope you're enjoying this gift so far and I hope you love it. Thank you for showing me what real love means and it really means a lot to me. I am beyond grateful to you. Thank you for always caring, worrying, and understanding.<br><br>
+    From the moment I met you, my heart knew that you were someone special. Your laughter brightens my darkest days, your smile warms my soul, and your presence fills my life with happiness. I cherish every moment we spend together and I am constantly in awe of the person you are.</p>
+  </div>
+  <button onclick="closePanel(3)" style="margin-top:20px;">Back</button>
+</div>
+
+<!-- Panel 4 — Proposal -->
+<div class="panel" id="panel4">
+  <h2>💛 Will you be my girlfriend? 💛</h2>
+  <div id="proposalImages">
+    <img src="https://i.ibb.co/BH1ZZYkp/placeholder1.jpg" alt="Hanna 1">
+    <img src="https://i.ibb.co/nNzwkpWn/placeholder2.jpg" alt="Hanna 2">
+  </div>
+  <div id="proposalButtons">
+    <button id="yesBtn">Yes 😍</button>
+    <button id="noBtn">No 😅</button>
+  </div>
+  <button onclick="closePanel(4)" style="margin-top:20px;">Back</button>
+</div>
+
+<script>
+// Envelope open
+const envelope = document.getElementById('envelope');
+const papers = document.getElementById('papers');
+envelope.addEventListener('click', () => {
+  envelope.classList.add('open');
+  setTimeout(() => {
+    envelope.style.display='none';
+    papers.classList.add('show');
+  }, 1000);
+});
+
+// Open panels
+function openPanel(num){
+  papers.classList.remove('show');
+  document.getElementById('panel'+num).style.display='flex';
+}
+
+// Close panels
+function closePanel(num){
+  document.getElementById('panel'+num).style.display='none';
+  papers.classList.add('show');
+}
+
+// Panel 3 emoji interaction
+const letterEmojiContainer = document.getElementById('letterEmojiContainer');
+const letterEmoji = document.getElementById('letterEmoji');
+const letterContent = document.getElementById('letterContent');
+letterEmojiContainer.addEventListener('click', () => {
+  letterEmoji.style.fontSize='200px';
+  letterEmojiContainer.querySelector('p').style.display='none';
+  setTimeout(()=>{
+    letterEmojiContainer.style.display='none';
+    letterContent.style.display='block';
+  },600);
+});
+
+// Load YouTube into iframe
+function loadYouTube(id) {
+  document.getElementById('ytPlayer').src = "https://www.youtube.com/embed/" + id + "?autoplay=1";
+}
+
+// Floating emojis staggered
+const floatEls = document.querySelectorAll('.floating');
+floatEls.forEach((el, i) => {
+  el.style.animationDelay = `${i * 1.5}s`;
+  el.style.animationDuration = `${7 + i}s`;
+});
+
+// Proposal buttons
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+noBtn.addEventListener('click', () => {
+  let pos = 0;
+  const interval = setInterval(()=>{
+    pos += 10;
+    noBtn.style.transform = `translateX(${Math.sin(pos/10)*150}px)`;
+  }, 50);
+  setTimeout(()=> clearInterval(interval),5000);
+});
+yesBtn.addEventListener('click', () => {
+  alert("💐 Roses explode! YAY 😍");
+});
+</script>
+</body>
+</html>
